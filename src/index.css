@@ -1,0 +1,121 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --red: #e01e37;
+  --red-2: #c1121f;
+  --red-3: #9d0208;
+  --red-4: #6a040f;
+  --rose: #ff4d6d;
+  --pink: #fff0f2;
+  --pink-2: #ffe1e6;
+  --white: #ffffff;
+  --ink: #1d0b10;
+  --ink-2: #4a2a31;
+  --muted: #8c6b72;
+  --line: #f3d3d9;
+  --good: #1f9d55;
+  --radius: 20px;
+  --shadow-sm: 0 2px 8px rgba(157, 2, 8, 0.08);
+  --shadow: 0 12px 32px -8px rgba(157, 2, 8, 0.22);
+  --shadow-lg: 0 24px 60px -12px rgba(106, 4, 15, 0.35);
+  --grad: linear-gradient(135deg, #ff3b4f 0%, #e01e37 40%, #9d0208 100%);
+  --bg: #fffafb;
+  --surface: #ffffff;
+  --glass: rgba(255, 255, 255, 0.85);
+  --soft: #f4eef0;
+  --dark: #1d0b10;
+  --dots: rgba(224, 30, 55, 0.08);
+  color-scheme: light;
+
+  font-family: 'Montserrat', system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  transition: background 0.4s, color 0.4s;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(224, 30, 55, 0.07), transparent 40%),
+    radial-gradient(circle at 90% 30%, rgba(224, 30, 55, 0.05), transparent 40%),
+    radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--bg);
+  transition: background-color 0.4s;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--red);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rose);
+  outline-offset: 2px;
+}
+
+/* ============ Тёмная тема ============ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12060a;
+  --surface: #1e0c11;
+  --glass: rgba(24, 9, 13, 0.85);
+  --soft: #2a1419;
+  --dark: #0a0305;
+  --dots: rgba(255, 77, 109, 0.09);
+  --ink: #fbeef0;
+  --ink-2: #e7c9cf;
+  --muted: #b08d95;
+  --line: #3d1a22;
+  --pink: #2c0f16;
+  --pink-2: #45141e;
+  --red-2: #ff4d63;
+  --red-3: #ff7a8c;
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 26px 60px -14px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 77, 109, 0.08);
+}
+
+:root[data-theme='dark'] body {
+  background:
+    radial-gradient(circle at 10% 0%, rgba(224, 30, 55, 0.18), transparent 45%),
+    radial-gradient(circle at 90% 30%, rgba(224, 30, 55, 0.1), transparent 40%),
+    radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 22px 22px,
+    var(--bg);
+}
