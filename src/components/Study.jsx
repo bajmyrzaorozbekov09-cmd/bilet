@@ -1,6 +1,7 @@
 import { CATEGORIES, QUESTIONS, TICKETS } from '../data/tickets.js'
 import Code from './Code.jsx'
 import { usePersisted } from '../usePersisted.js'
+import Icon from './Icon.jsx'
 
 // Случайный номер билета, не совпадающий с текущим
 function randomTicketNum(current) {
@@ -25,7 +26,7 @@ function QAItem({ q, lang, t, open, onToggle, showTicket }) {
         </div>
       </div>
       <button className="qa-toggle" onClick={onToggle}>
-        {open ? `▲ ${t.hideAnswer}` : `▼ ${t.showAnswer}`}
+        <Icon name={open ? 'chevronUp' : 'chevronDown'} size={18} /> {open ? t.hideAnswer : t.showAnswer}
       </button>
     </article>
   )
@@ -83,7 +84,7 @@ export default function Study({ t, lang, learned, toggleLearned, onPlayTicket })
     <div className="study fade-in">
       <div className="page-head">
         <h2>{t.study}</h2>
-        <button className="btn btn-red" onClick={randomTicket}>🎲 {t.randomTicket}</button>
+        <button className="btn btn-red" onClick={randomTicket}><Icon name="dice" size={18} /> {t.randomTicket}</button>
       </div>
 
       <div className="progress-card">
@@ -96,14 +97,14 @@ export default function Study({ t, lang, learned, toggleLearned, onPlayTicket })
 
       <div className="toolbar">
         <div className="search">
-          <span aria-hidden="true">🔍</span>
+          <span className="search-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.search}
           />
           {query && (
-            <button className="search-clear" onClick={() => setQuery('')} aria-label="clear">✕</button>
+            <button className="search-clear" onClick={() => setQuery('')} aria-label="clear"><Icon name="x" size={18} /></button>
           )}
         </div>
         <div className="filters">
@@ -123,7 +124,7 @@ export default function Study({ t, lang, learned, toggleLearned, onPlayTicket })
         <>
           <p className="muted">{t.found}: <b>{filtered.length}</b></p>
           {filtered.length === 0 ? (
-            <div className="empty">🤷 {t.nothing}</div>
+            <div className="empty"><Icon name="search" size={20} /> {t.nothing}</div>
           ) : (
             <div className="qa-list">
               {filtered.map((x) => (
@@ -163,7 +164,7 @@ export default function Study({ t, lang, learned, toggleLearned, onPlayTicket })
               {allOpen ? t.hideAll : t.showAll}
             </button>
             <button className="btn btn-red" onClick={() => onPlayTicket(ticket.num)}>
-              🎮 {t.playTicket}
+              <Icon name="play" size={18} /> {t.playTicket}
             </button>
           </div>
 

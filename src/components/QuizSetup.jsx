@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CATEGORIES, QUESTIONS, TICKETS } from '../data/tickets.js'
+import Icon from './Icon.jsx'
 
 const DEFAULT = { source: 'all', cat: 'HTML', ticket: 1, count: 10, timer: 20, smart: true }
 
@@ -40,7 +41,7 @@ export default function QuizSetup({ t, preset, last, weakCount, onStart }) {
               ['all', t.allTickets],
               ['cat', t.byCategory],
               ['ticket', t.byTicket],
-              ...(weakCount ? [['weak', `🎯 ${t.weakSource} (${weakCount})`]] : []),
+              ...(weakCount ? [['weak', `${t.weakSource} (${weakCount})`]] : []),
             ].map(([v, label]) => (
               <button key={v} className={cfg.source === v ? 'active' : ''} onClick={() => set({ source: v })}>
                 {label}
@@ -106,7 +107,7 @@ export default function QuizSetup({ t, preset, last, weakCount, onStart }) {
             <input type="checkbox" checked={cfg.smart} onChange={(e) => set({ smart: e.target.checked })} />
             <span className="switch" aria-hidden="true"><span /></span>
             <span className="switch-text">
-              <strong>🧠 {t.smart}</strong>
+              <strong className="smart-title"><Icon name="sparkles" size={16} /> {t.smart}</strong>
               <small>{t.smartText}</small>
             </span>
           </label>
@@ -116,7 +117,7 @@ export default function QuizSetup({ t, preset, last, weakCount, onStart }) {
           className="btn btn-red btn-xl btn-block pulse"
           onClick={() => onStart({ ...cfg, count: cfg.source === 'ticket' ? 0 : count })}
         >
-          ▶ {t.go}
+          <Icon name="play" size={20} /> {t.go}
         </button>
       </div>
     </div>

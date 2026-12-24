@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef } from 'react'
 import { BY_ID } from '../data/tickets.js'
 import { play } from '../sound.js'
 import { usePersisted } from '../usePersisted.js'
+import Icon from './Icon.jsx'
 
 const SHAPES = ['▲', '◆', '●', '■']
 
@@ -118,7 +119,7 @@ export default function QuizGame({ t, lang, gameKey, quiz, timer, onAnswer, onFi
   return (
     <div className="game fade-in">
       <div className="game-top">
-        <button className="btn btn-outline btn-sm" onClick={onQuit}>✕ {t.quit}</button>
+        <button className="btn btn-outline btn-sm" onClick={onQuit}><Icon name="x" size={16} /> {t.quit}</button>
         <div className="game-count">
           {t.question} <b>{idx + 1}</b> / {quiz.length}
         </div>
@@ -129,9 +130,9 @@ export default function QuizGame({ t, lang, gameKey, quiz, timer, onAnswer, onFi
             disabled={hintUsed || phase !== 'question'}
             title={hintUsed ? t.hintUsed : t.hintTitle}
           >
-            💡 {t.hint}
+            <Icon name="bulb" size={16} /> {t.hint}
           </button>
-          {streak >= 2 && <span className="streak">🔥 {streak}</span>}
+          {streak >= 2 && <span className="streak" key={streak}><Icon name="flame" size={16} /> {streak}</span>}
           <span className="score-pill">{t.score}: <b>{score}</b></span>
         </div>
       </div>
@@ -156,7 +157,7 @@ export default function QuizGame({ t, lang, gameKey, quiz, timer, onAnswer, onFi
 
         {timer > 0 && (
           <div className={`timer ${urgent ? 'urgent' : ''}`}>
-            <div className="timer-circle">{Math.ceil(timeLeft)}</div>
+            <div className="timer-circle" style={{ '--p': timePct }}><span>{Math.ceil(timeLeft)}</span></div>
             <div className="timer-bar"><span style={{ width: `${timePct}%` }} /></div>
           </div>
         )}
@@ -193,7 +194,13 @@ export default function QuizGame({ t, lang, gameKey, quiz, timer, onAnswer, onFi
         <div className={`feedback ${correctNow ? 'good' : 'bad'}`}>
           <div className="feedback-text">
             <strong>
-              {correctNow ? `✓ ${t.correct}` : chosen === null ? `⏰ ${t.timeUp}` : `✕ ${t.wrong}`}
+              {correctNow ? (
+                <><Icon name="check" size={18} strokeWidth={3} /> {t.correct}</>
+              ) : chosen === null ? (
+                <><Icon name="clock" size={18} /> {t.timeUp}</>
+              ) : (
+                <><Icon name="x" size={18} strokeWidth={3} /> {t.wrong}</>
+              )}
             </strong>
             {correctNow ? (
               <span className="gain">+{gained}</span>

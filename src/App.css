@@ -1587,3 +1587,262 @@
   text-underline-offset: 3px;
 }
 .override-btn:hover { color: var(--text); background: var(--surface-2); }
+
+/* =========================================================
+   Полировка: тона, герой, иконки, игровые детали
+   ========================================================= */
+
+/* --- Тона для иконок режимов --- */
+.tone-red    { --tone: #e01e37; --tone-soft: rgba(224, 30, 55, 0.1); }
+.tone-blue   { --tone: #2563eb; --tone-soft: rgba(37, 99, 235, 0.1); }
+.tone-amber  { --tone: #d97706; --tone-soft: rgba(217, 119, 6, 0.12); }
+.tone-violet { --tone: #7c3aed; --tone-soft: rgba(124, 58, 237, 0.1); }
+.tone-teal   { --tone: #0d9488; --tone-soft: rgba(13, 148, 136, 0.11); }
+[data-theme='dark'] .tone-red    { --tone: #ff6b7d; --tone-soft: rgba(255, 107, 125, 0.14); }
+[data-theme='dark'] .tone-blue   { --tone: #7aa7ff; --tone-soft: rgba(122, 167, 255, 0.14); }
+[data-theme='dark'] .tone-amber  { --tone: #fbbf24; --tone-soft: rgba(251, 191, 36, 0.13); }
+[data-theme='dark'] .tone-violet { --tone: #b89cff; --tone-soft: rgba(184, 156, 255, 0.14); }
+[data-theme='dark'] .tone-teal   { --tone: #4fd1c5; --tone-soft: rgba(79, 209, 197, 0.13); }
+
+.mode-card[class*='tone-'] .mode-icon,
+.extra-item[class*='tone-'] .mode-icon { background: var(--tone-soft); color: var(--tone); }
+.mode-card[class*='tone-'] .progress span { background: var(--tone); }
+.mode-card.primary .mode-icon { background: var(--accent); color: var(--on-accent); }
+.mode-card.primary .progress span { background: var(--accent); }
+.mode-card.primary { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.mode-card { position: relative; overflow: hidden; }
+.mode-card::after {
+  content: '';
+  position: absolute;
+  right: -40px;
+  top: -40px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--tone-soft, var(--accent-soft));
+  opacity: 0.6;
+  transition: transform 0.4s var(--ease);
+  pointer-events: none;
+}
+.mode-card:hover::after { transform: scale(1.25); }
+.mode-card > * { position: relative; z-index: 1; }
+.extra-item > .icon:last-child { transition: transform var(--fast); }
+.extra-item:hover > .icon:last-child { transform: translateX(3px); color: var(--text); }
+
+/* --- Мягкий фон страницы --- */
+body {
+  background:
+    radial-gradient(1200px 500px at 85% -120px, rgba(224, 30, 55, 0.07), transparent 70%),
+    var(--bg) fixed;
+}
+[data-theme='dark'] body {
+  background:
+    radial-gradient(1200px 500px at 85% -120px, rgba(224, 30, 55, 0.12), transparent 70%),
+    var(--bg) fixed;
+}
+
+/* --- Герой на главной --- */
+.intro {
+  position: relative;
+  max-width: none;
+  margin-bottom: 20px;
+  padding: 24px 20px;
+  border-radius: 24px;
+  background:
+    radial-gradient(500px 260px at 100% 0%, var(--accent-soft), transparent 70%),
+    var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.intro-body { position: relative; z-index: 1; max-width: 560px; }
+.intro-art { display: none; }
+
+.art-card {
+  position: absolute;
+  width: 190px;
+  height: 128px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.art-card i { display: block; height: 8px; border-radius: 4px; background: var(--surface-2); }
+.art-card i:nth-of-type(2) { width: 70%; }
+.art-card i:nth-of-type(3) { width: 45%; }
+.art-card b { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--accent-text); }
+.art-card.c1 { right: 40px; top: 52px; transform: rotate(-4deg); z-index: 3; }
+.art-card.c2 { right: 150px; top: 24px; transform: rotate(-12deg); z-index: 2; opacity: 0.92; }
+.art-card.c3 { right: 10px; top: 150px; transform: rotate(8deg); z-index: 1; opacity: 0.85; }
+.art-ok {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: var(--success);
+  box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--success) 60%, transparent);
+}
+.intro:hover .art-card.c1 { transform: rotate(-2deg) translateY(-4px); }
+.art-card { transition: transform 0.4s var(--ease); }
+
+@media (min-width: 900px) {
+  .intro { padding: 40px 44px; min-height: 280px; }
+  .intro-art { display: block; position: absolute; inset: 0; left: auto; width: 420px; }
+}
+
+/* --- Кнопки: мягкая тень и подъём --- */
+.btn-red,
+.btn-white {
+  box-shadow: 0 6px 16px -8px rgba(224, 30, 55, 0.7), inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+.btn:not(:disabled):hover { transform: translateY(-1px); }
+.btn:not(:disabled):active { transform: translateY(0) scale(0.98); }
+.brand-logo { background: linear-gradient(140deg, #ff3b52, #c41730); box-shadow: 0 4px 12px -4px rgba(224, 30, 55, 0.6); }
+
+/* --- Нижняя панель: «таблетка» вокруг активной иконки --- */
+.tabbar-btn::before { display: none; }
+.tabbar-btn .icon {
+  box-sizing: content-box;
+  padding: 4px 16px;
+  border-radius: 99px;
+  transition: background var(--mid) var(--ease);
+}
+.tabbar-btn.active .icon { background: var(--accent-soft); }
+
+/* --- Иконки в тексте --- */
+.btn .icon { flex-shrink: 0; }
+.record,
+.grade-meta span,
+.feedback-text strong,
+.smart-title,
+.clock-label,
+.qa-toggle,
+.hint-btn,
+.streak,
+.flip-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.flip-hint { justify-content: center; }
+.empty { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.empty.big { flex-direction: column; }
+.search-icon { display: grid; color: var(--muted); }
+.search-clear { display: grid; place-items: center; }
+
+/* --- Значок-кружок (экзамен, результаты, пустые состояния) --- */
+.hero-badge {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.hero-badge.big { width: 80px; height: 80px; border-radius: 24px; margin-bottom: 4px; }
+.hero-badge.success { color: var(--success); background: var(--success-soft); }
+.hero-badge.warn { color: var(--warn); background: var(--warn-soft); }
+.hero-badge.danger { color: var(--danger); background: var(--danger-soft); }
+.result-hero .hero-badge { animation: popIn 0.35s var(--ease) both; }
+
+/* --- Таймер-кольцо --- */
+.timer-circle {
+  --p: 100;
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border: none;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--border) 0);
+}
+.timer-circle::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.timer-circle span { position: relative; }
+.timer.urgent .timer-circle { border: none; background: conic-gradient(var(--danger) calc(var(--p) * 1%), var(--border) 0); }
+
+/* --- Вопрос: акцентная полоса сверху --- */
+.question-box { position: relative; overflow: hidden; }
+.question-box::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--shape-1), var(--shape-4), var(--shape-3));
+  opacity: 0.85;
+}
+
+/* --- Ответы: цвет фигуры на наведении --- */
+.a0 { --shape: var(--shape-1); }
+.a1 { --shape: var(--shape-2); }
+.a2 { --shape: var(--shape-3); }
+.a3 { --shape: var(--shape-4); }
+.answer:not(:disabled):hover { border-color: var(--shape); }
+.answer-shape { box-shadow: 0 4px 10px -4px var(--shape); transition: transform var(--fast) var(--ease); }
+.answer:not(:disabled):hover .answer-shape { transform: scale(1.08) rotate(-4deg); }
+
+/* --- Серия: огонёк --- */
+.streak .icon { animation: flicker 1.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes flicker { 50% { transform: scale(1.15) rotate(-6deg); } }
+
+/* --- Карточки: колода позади --- */
+.flip-scene { position: relative; isolation: isolate; padding-bottom: 14px; }
+.flip-scene::before,
+.flip-scene::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.flip-scene::before { left: 14px; right: 14px; top: 10px; bottom: 4px; box-shadow: var(--shadow-sm); }
+.flip-scene::after { left: 30px; right: 30px; top: 20px; bottom: -4px; opacity: 0.6; }
+
+/* --- Билеты: номер в цвет при наведении --- */
+.ticket-num { transition: color var(--fast); }
+.ticket-card:hover .ticket-num { color: var(--accent-text); }
+
+/* --- Заголовки страниц: тонкая акцентная черта --- */
+.page-head h2 { position: relative; padding-bottom: 6px; }
+.page-head h2::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* --- Результаты: цветная шапка карточки --- */
+.result-hero,
+.grade-hero { position: relative; overflow: hidden; }
+.result-hero::before,
+.grade-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 120px;
+  background: radial-gradient(400px 120px at 50% 0%, var(--accent-soft), transparent 75%);
+  pointer-events: none;
+}
+.result-hero > *,
+.grade-hero > * { position: relative; }
+.art-card .chip { align-self: flex-start; }

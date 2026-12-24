@@ -4,6 +4,7 @@ import { buildQuiz, load, save } from '../utils.js'
 import { play } from '../sound.js'
 import Code from './Code.jsx'
 import { usePersisted } from '../usePersisted.js'
+import Icon from './Icon.jsx'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -120,7 +121,7 @@ export default function Exam({ t, lang, onAnswer }) {
     return (
       <div className="exam fade-in">
         <div className="exam-hero">
-          <div className="exam-paper" aria-hidden="true">📝</div>
+          <div className="hero-badge" aria-hidden="true"><Icon name="exam" size={28} /></div>
           <h2>{t.exam}</h2>
           <p>{t.modeExamText}</p>
           <span className="exam-rules">{t.examRules}</span>
@@ -133,7 +134,7 @@ export default function Exam({ t, lang, onAnswer }) {
               <strong>{ticketNum ?? '?'}</strong>
             </div>
             <button className="btn btn-red btn-lg" onClick={drawTicket} disabled={drawing}>
-              🎲 {drawing ? t.examDrawing : t.examDraw}
+              <Icon name="dice" size={18} /> {drawing ? t.examDrawing : t.examDraw}
             </button>
           </div>
 
@@ -172,7 +173,7 @@ export default function Exam({ t, lang, onAnswer }) {
             disabled={!ticketNum || drawing}
             onClick={() => start()}
           >
-            ▶ {t.examStart}
+            <Icon name="play" size={20} /> {t.examStart}
           </button>
         </div>
 
@@ -209,7 +210,7 @@ export default function Exam({ t, lang, onAnswer }) {
         <div className="exam-bar">
           <div className="exam-ticket-badge">{t.ticket} {ticketNum}</div>
           <div className={`exam-clock ${urgent ? 'urgent' : ''}`}>
-            <span>⏱ {t.examLeft}</span>
+            <span className="clock-label"><Icon name="clock" size={16} /> {t.examLeft}</span>
             <strong>{fmt(timeLeft)}</strong>
           </div>
           <div className="exam-answered">
@@ -283,16 +284,16 @@ export default function Exam({ t, lang, onAnswer }) {
   return (
     <div className="exam fade-in">
       <section className={`grade-hero g${result.grade} pop-in`}>
-        {result.auto && <div className="record">⏰ {t.examTimeUp}</div>}
+        {result.auto && <div className="record"><Icon name="clock" size={16} /> {t.examTimeUp}</div>}
         <small>{t.yourGrade} · {t.ticket} {ticketNum}</small>
         <div className="grade-num">{result.grade}</div>
         <div className="grade-label">{gradeLabel}</div>
         <div className="grade-meta">
-          <span>✓ {result.right}/5 {t.correctCount}</span>
-          <span>⏱ {fmt(result.spent)} {t.timeSpent}</span>
+          <span><Icon name="check" size={16} /> {result.right}/5 {t.correctCount}</span>
+          <span><Icon name="clock" size={16} /> {fmt(result.spent)} {t.timeSpent}</span>
         </div>
         <div className="row-gap center">
-          <button className="btn btn-red btn-lg" onClick={() => start(ticketNum)}>↺ {t.retake}</button>
+          <button className="btn btn-red btn-lg" onClick={() => start(ticketNum)}><Icon name="refresh" size={18} /> {t.retake}</button>
           <button
             className="btn btn-outline btn-lg"
             onClick={() => {
@@ -300,7 +301,7 @@ export default function Exam({ t, lang, onAnswer }) {
               setStage('setup')
             }}
           >
-            🎲 {t.newTicket}
+            <Icon name="dice" size={18} /> {t.newTicket}
           </button>
         </div>
       </section>

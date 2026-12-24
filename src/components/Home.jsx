@@ -25,6 +25,7 @@ export default function Home({ t, learned, best, bestAcc, stats, go, openSetup }
   const main = [
     {
       id: 'study',
+      tone: 'red',
       icon: 'book',
       title: t.study,
       text: t.modeStudyText,
@@ -35,6 +36,7 @@ export default function Home({ t, learned, best, bestAcc, stats, go, openSetup }
     },
     {
       id: 'cards',
+      tone: 'blue',
       icon: 'cards',
       title: t.cards,
       text: t.modeCardsText,
@@ -45,6 +47,7 @@ export default function Home({ t, learned, best, bestAcc, stats, go, openSetup }
     },
     {
       id: 'game',
+      tone: 'amber',
       icon: 'play',
       title: t.game,
       text: t.modeGameText,
@@ -57,14 +60,25 @@ export default function Home({ t, learned, best, bestAcc, stats, go, openSetup }
   ]
 
   const extra = [
-    { id: 'write', icon: 'pen', title: t.write, text: t.modeWriteText },
-    { id: 'exam', icon: 'exam', title: t.exam, text: t.modeExamText },
-    { id: 'stats', icon: 'chart', title: t.stats, text: t.modeStatsText },
+    { id: 'write', tone: 'violet', icon: 'pen', title: t.write, text: t.modeWriteText },
+    { id: 'exam', tone: 'red', icon: 'exam', title: t.exam, text: t.modeExamText },
+    { id: 'stats', tone: 'teal', icon: 'chart', title: t.stats, text: t.modeStatsText },
   ]
 
   return (
     <div className="home fade-in">
       <section className="intro">
+        <div className="intro-art" aria-hidden="true">
+          <div className="art-card c3"><span className="chip cat-JS">JS</span><i /><i /></div>
+          <div className="art-card c2"><span className="chip cat-CSS">CSS</span><i /><i /><i /></div>
+          <div className="art-card c1">
+            <span className="chip cat-React">React</span>
+            <b>useState</b>
+            <i /><i />
+            <span className="art-ok">✓</span>
+          </div>
+        </div>
+        <div className="intro-body">
         <p className="eyebrow">{t.brandSub}</p>
         <h1>{t.heroTitle}</h1>
         <p className="lead">{t.heroText}</p>
@@ -76,13 +90,14 @@ export default function Home({ t, learned, best, bestAcc, stats, go, openSetup }
             {t.startStudy}
           </button>
         </div>
+        </div>
       </section>
 
       <section className="mode-grid" aria-label={t.modes}>
         {main.map((m) => (
           <button
             key={m.id}
-            className={`mode-card ${m.primary ? 'primary' : ''}`}
+            className={`mode-card tone-${m.tone} ${m.primary ? 'primary' : ''}`}
             onClick={m.action}
           >
             <span className="mode-top">
@@ -101,7 +116,7 @@ export default function Home({ t, learned, best, bestAcc, stats, go, openSetup }
         <h2 className="section-title">{t.otherModes}</h2>
         <div className="extra-list">
           {extra.map((m) => (
-            <button key={m.id} className="extra-item" onClick={() => go(m.id)}>
+            <button key={m.id} className={`extra-item tone-${m.tone}`} onClick={() => go(m.id)}>
               <span className="mode-icon small"><Icon name={m.icon} size={20} /></span>
               <span className="extra-text">
                 <strong>{m.title}</strong>

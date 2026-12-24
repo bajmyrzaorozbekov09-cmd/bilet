@@ -5,6 +5,7 @@ import { play } from '../sound.js'
 import { smartOrder } from '../stats.js'
 import Code from './Code.jsx'
 import { usePersisted } from '../usePersisted.js'
+import Icon from './Icon.jsx'
 
 const idsFor = (cat) => QUESTIONS.filter((q) => cat === 'all' || q.cat === cat).map((q) => q.id)
 
@@ -74,10 +75,10 @@ export default function Flashcards({ t, lang, stats, onAnswer }) {
             className="btn btn-outline"
             onClick={() => reset(smartOrder(QUESTIONS.filter((q) => deck.includes(q.id)), stats).map((q) => q.id))}
           >
-            🧠 {t.weakFirst}
+            <Icon name="sparkles" size={18} /> {t.weakFirst}
           </button>
-          <button className="btn btn-outline" onClick={() => reset(shuffle(deck))}>🔀 {t.shuffle}</button>
-          <button className="btn btn-outline" onClick={() => reset(idsFor(cat))}>↺ {t.restart}</button>
+          <button className="btn btn-outline" onClick={() => reset(shuffle(deck))}><Icon name="shuffle" size={18} /> {t.shuffle}</button>
+          <button className="btn btn-outline" onClick={() => reset(idsFor(cat))}><Icon name="refresh" size={18} /> {t.restart}</button>
         </div>
       </div>
 
@@ -97,7 +98,7 @@ export default function Flashcards({ t, lang, stats, onAnswer }) {
 
       {done ? (
         <div className="cards-done pop-in">
-          <div className="big-emoji">🎉</div>
+          <div className="hero-badge success" aria-hidden="true"><Icon name="trophy" size={28} /></div>
           <h3>{t.cardsDone}</h3>
           <div className="done-stats">
             <div><strong className="good-text">{known.length}</strong><small>{t.known}</small></div>
@@ -106,7 +107,7 @@ export default function Flashcards({ t, lang, stats, onAnswer }) {
           <div className="row-gap center">
             {unknown.length > 0 && (
               <button className="btn btn-red" onClick={() => reset(shuffle(unknown))}>
-                ↺ {t.repeatUnknown} ({unknown.length})
+                <Icon name="refresh" size={18} /> {t.repeatUnknown} ({unknown.length})
               </button>
             )}
             <button className="btn btn-outline" onClick={() => reset(idsFor(cat))}>{t.restart}</button>
@@ -133,7 +134,7 @@ export default function Flashcards({ t, lang, stats, onAnswer }) {
                 </div>
                 <small className="flip-kind">{t.question}</small>
                 <p className="flip-text">{card.q[lang]}</p>
-                <span className="flip-hint">↻ {t.flipHint}</span>
+                <span className="flip-hint"><Icon name="rotate" size={14} /> {t.flipHint}</span>
               </div>
               <div className="flip-face back">
                 <div className="flip-meta">
@@ -142,7 +143,7 @@ export default function Flashcards({ t, lang, stats, onAnswer }) {
                 </div>
                 <small className="flip-kind">{t.answer}</small>
                 <p className="flip-text">{card.a[lang]}</p>
-                <span className="flip-hint">↻ {t.flipHint}</span>
+                <span className="flip-hint"><Icon name="rotate" size={14} /> {t.flipHint}</span>
               </div>
             </div>
           </div>
@@ -153,12 +154,12 @@ export default function Flashcards({ t, lang, stats, onAnswer }) {
           )}
           <div className="cards-actions">
             <button className="btn btn-outline btn-lg flip-btn" onClick={flip}>
-              ↻ {flipped ? t.hideAnswer : t.showAnswer}
+              <Icon name="rotate" size={18} /> {flipped ? t.hideAnswer : t.showAnswer}
             </button>
           </div>
           <div className="cards-actions">
-            <button className="btn btn-outline btn-lg" onClick={() => mark(false)}>↺ {t.unknown}</button>
-            <button className="btn btn-red btn-lg" onClick={() => mark(true)}>✓ {t.know}</button>
+            <button className="btn btn-outline btn-lg" onClick={() => mark(false)}><Icon name="refresh" size={18} /> {t.unknown}</button>
+            <button className="btn btn-red btn-lg" onClick={() => mark(true)}><Icon name="check" size={18} /> {t.know}</button>
           </div>
           <p className="muted center small">Space — ↻ · ← {t.unknown} · → {t.know}</p>
         </>

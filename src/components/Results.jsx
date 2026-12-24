@@ -1,5 +1,6 @@
 import { BY_ID } from '../data/tickets.js'
 import Code from './Code.jsx'
+import Icon from './Icon.jsx'
 
 const CONFETTI = Array.from({ length: 40 }, (_, i) => ({
   left: (i * 37) % 100,
@@ -15,7 +16,8 @@ export default function Results({ t, lang, result, best, onAgain, onSetup, onHom
   const pct = log.length ? Math.round((right / log.length) * 100) : 0
   const mistakes = log.filter((l) => !l.correct)
   const grade = pct >= 80 ? t.gradeTop : pct >= 50 ? t.gradeMid : t.gradeLow
-  const medal = pct >= 80 ? '🏆' : pct >= 50 ? '🥈' : '📚'
+  const medal = pct >= 80 ? 'trophy' : pct >= 50 ? 'award' : 'book'
+  const tone = pct >= 80 ? 'success' : pct >= 50 ? 'warn' : 'danger'
 
   return (
     <div className="results fade-in">
@@ -38,8 +40,8 @@ export default function Results({ t, lang, result, best, onAgain, onSetup, onHom
       )}
 
       <section className="result-hero pop-in">
-        <div className="medal">{medal}</div>
-        {record && <div className="record">★ {t.newRecord}</div>}
+        <div className={`hero-badge big ${tone}`} aria-hidden="true"><Icon name={medal} size={34} /></div>
+        {record && <div className="record"><Icon name="star" size={16} /> {t.newRecord}</div>}
         <h2>{t.results}</h2>
         <div className="result-score">{score}</div>
         <p className="result-grade">{grade}</p>
@@ -62,16 +64,16 @@ export default function Results({ t, lang, result, best, onAgain, onSetup, onHom
         </div>
 
         <div className="row-gap center">
-          <button className="btn btn-red btn-lg" onClick={onAgain}>↺ {t.playAgain}</button>
-          <button className="btn btn-outline btn-lg" onClick={onSetup}>⚙ {t.game}</button>
-          <button className="btn btn-outline btn-lg" onClick={onHome}>⌂ {t.toHome}</button>
+          <button className="btn btn-red btn-lg" onClick={onAgain}><Icon name="refresh" size={18} /> {t.playAgain}</button>
+          <button className="btn btn-outline btn-lg" onClick={onSetup}><Icon name="sliders" size={18} /> {t.game}</button>
+          <button className="btn btn-outline btn-lg" onClick={onHome}><Icon name="home" size={18} /> {t.toHome}</button>
         </div>
       </section>
 
       <section className="review">
         <h3>{t.mistakes}</h3>
         {mistakes.length === 0 ? (
-          <div className="empty good">🎯 {t.noMistakes}</div>
+          <div className="empty good"><Icon name="target" size={20} /> {t.noMistakes}</div>
         ) : (
           <div className="qa-list">
             {mistakes.map((m) => {

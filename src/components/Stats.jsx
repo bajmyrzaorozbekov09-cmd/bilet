@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CATEGORIES, QUESTIONS, TICKETS } from '../data/tickets.js'
 import { errorRate, summarize, weakQuestions } from '../stats.js'
 import Code from './Code.jsx'
+import Icon from './Icon.jsx'
 
 const level = (acc) => (acc === null ? 'none' : acc >= 80 ? 'hi' : acc >= 50 ? 'mid' : 'lo')
 
@@ -13,8 +14,8 @@ export default function Stats({ t, lang, stats, onTrainWeak, onReset }) {
   if (all.total === 0) {
     return (
       <div className="stats fade-in">
-        <div className="page-head"><h2>📊 {t.stats}</h2></div>
-        <div className="empty big">📊<p>{t.noStats}</p></div>
+        <div className="page-head"><h2>{t.stats}</h2></div>
+        <div className="empty big"><div className="hero-badge" aria-hidden="true"><Icon name="chart" size={28} /></div><p>{t.noStats}</p></div>
       </div>
     )
   }
@@ -22,10 +23,10 @@ export default function Stats({ t, lang, stats, onTrainWeak, onReset }) {
   return (
     <div className="stats fade-in">
       <div className="page-head">
-        <h2>📊 {t.stats}</h2>
+        <h2>{t.stats}</h2>
         <div className="row-gap">
           <button className="btn btn-red" onClick={onTrainWeak} disabled={weak.length === 0}>
-            🎯 {t.trainWeak} {weak.length > 0 && `(${weakQuestions(stats).length})`}
+            <Icon name="target" size={18} /> {t.trainWeak} {weak.length > 0 && `(${weakQuestions(stats).length})`}
           </button>
           <button
             className="btn btn-outline"
@@ -33,7 +34,7 @@ export default function Stats({ t, lang, stats, onTrainWeak, onReset }) {
               if (window.confirm(t.resetConfirm)) onReset()
             }}
           >
-            🗑 {t.resetStats}
+            <Icon name="trash" size={18} /> {t.resetStats}
           </button>
         </div>
       </div>
@@ -102,7 +103,7 @@ export default function Stats({ t, lang, stats, onTrainWeak, onReset }) {
       <section className="stats-section">
         <h3>{t.hardest}</h3>
         {weak.length === 0 ? (
-          <div className="empty good">🎯 {t.noWeak}</div>
+          <div className="empty good"><Icon name="target" size={20} /> {t.noWeak}</div>
         ) : (
           <div className="qa-list">
             {weak.map((q, i) => {
@@ -126,7 +127,7 @@ export default function Stats({ t, lang, stats, onTrainWeak, onReset }) {
                     </div>
                   </div>
                   <button className="qa-toggle" onClick={() => setOpen(isOpen ? null : q.id)}>
-                    {isOpen ? `▲ ${t.hideAnswer}` : `▼ ${t.showAnswer}`}
+                    <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} size={18} /> {isOpen ? t.hideAnswer : t.showAnswer}
                   </button>
                 </article>
               )

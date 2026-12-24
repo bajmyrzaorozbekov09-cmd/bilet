@@ -4,6 +4,7 @@ import { smartOrder } from '../stats.js'
 import { play } from '../sound.js'
 import Code from './Code.jsx'
 import { usePersisted } from '../usePersisted.js'
+import Icon from './Icon.jsx'
 
 const STOP = new Set([
   'который', 'которая', 'которые', 'чтобы', 'можно', 'например', 'через', 'нужно', 'если', 'этого',
@@ -91,12 +92,12 @@ export default function Write({ t, lang, stats, onAnswer }) {
   return (
     <div className="write fade-in">
       <div className="page-head">
-        <h2>✍️ {t.write}</h2>
+        <h2>{t.write}</h2>
         <div className="row-gap">
           <button className="btn btn-outline" onClick={() => reset(smartOrder(idsFor(cat), stats).map((x) => x.id))}>
-            🧠 {t.weakFirst}
+            <Icon name="sparkles" size={18} /> {t.weakFirst}
           </button>
-          <button className="btn btn-outline" onClick={() => reset(shuffle(deck))}>🔀 {t.shuffle}</button>
+          <button className="btn btn-outline" onClick={() => reset(shuffle(deck))}><Icon name="shuffle" size={18} /> {t.shuffle}</button>
         </div>
       </div>
 
@@ -123,7 +124,7 @@ export default function Write({ t, lang, stats, onAnswer }) {
 
       {done ? (
         <div className="cards-done pop-in">
-          <div className="big-emoji">✍️</div>
+          <div className="hero-badge success" aria-hidden="true"><Icon name="trophy" size={28} /></div>
           <h3>{t.writeDone}</h3>
           <div className="done-stats">
             <div><strong className="good-text">{score.ok}</strong><small>{t.iKnew}</small></div>
@@ -131,7 +132,7 @@ export default function Write({ t, lang, stats, onAnswer }) {
           </div>
           <div className="row-gap center">
             <button className="btn btn-red" onClick={() => reset(smartOrder(idsFor(cat), stats).map((x) => x.id))}>
-              🧠 {t.weakFirst}
+              <Icon name="sparkles" size={18} /> {t.weakFirst}
             </button>
             <button className="btn btn-outline" onClick={() => reset(idsFor(cat).map((x) => x.id))}>{t.restart}</button>
           </div>
@@ -158,15 +159,15 @@ export default function Write({ t, lang, stats, onAnswer }) {
                 }}
               />
               <div className="write-actions">
-                <button className="btn btn-outline" onClick={check}>🙈 {t.reveal}</button>
-                <button className="btn btn-red" onClick={check} disabled={!text.trim()}>✓ {t.check}</button>
+                <button className="btn btn-outline" onClick={check}><Icon name="eye" size={18} /> {t.reveal}</button>
+                <button className="btn btn-red" onClick={check} disabled={!text.trim()}><Icon name="check" size={18} /> {t.check}</button>
               </div>
               <p className="muted small center">{t.ctrlEnter}</p>
             </>
           ) : (
             <div className="write-result slide-in">
               <div className={`verdict-banner ${ok ? 'ok' : 'no'}`} role="status">
-                <span className="verdict-icon" aria-hidden="true">{ok ? '✓' : '✕'}</span>
+                <span className="verdict-icon" aria-hidden="true"><Icon name={ok ? 'check' : 'x'} size={22} strokeWidth={3} /></span>
                 <span className="verdict-text">
                   <strong>{ok ? t.correct : t.wrong}</strong>
                   <small>
