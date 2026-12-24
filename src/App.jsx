@@ -17,9 +17,21 @@ import { isMuted, setMuted, play } from './sound.js'
 import './App.css'
 import { usePersisted, clearPersisted } from './usePersisted.js'
 
+// Каждый раздел — отдельная страница со своим адресом: #/study, #/cards, #/game …
+const ROUTES = ['home', 'study', 'cards', 'write', 'exam', 'stats', 'setup', 'game', 'results']
+
+function readRoute() {
+  const r = window.location.hash.replace(/^#\/?/, '').split(/[?/]/)[0]
+  if (ROUTES.includes(r)) return r
+  if (r === '') return window.location.hash ? 'home' : load('exam.ui.app.screen', 'home')
+  return 'home'
+}
+
+const TITLE_KEY = { study: 'study', cards: 'cards', write: 'write', exam: 'exam', stats: 'stats', setup: 'game', game: 'game', results: 'game' }
+
 export default function App() {
   const [lang, setLangState] = useState(() => load('exam.lang', 'ru'))
-  const [screen, setScreen] = usePersisted('exam.ui.app.screen', 'home')
+  const [screen, setScreen] = useState(readRoute)
   const [learned, setLearned] = useState(() => load('exam.learned', []))
   const [best, setBest] = useState(() => load('exam.best', 0))
   const [bestAcc, setBestAcc] = useState(() => load('exam.bestAcc', 0))
@@ -63,6 +75,30 @@ export default function App() {
 
   const t = T[lang]
 
+  // Адрес в строке браузера ↔ текущая страница (работают «Назад» и «Вперёд»)
+  useEffect(() => {
+    const onHash = () => {
+      setScreen(readRoute())
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('hashchange', onHash)
+    if (!window.location.hash) window.history.replaceState(null, '', '#/' + (readRoute() === 'home' ? '' : readRoute()))
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  // Если открыть #/game или #/results напрямую, а игры ещё нет — показать подходящую страницу
+  const view = screen === 'game' && !game ? 'setup' : screen === 'results' && !result ? 'home' : screen
+
+  useEffect(() => {
+    save('exam.ui.app.screen', view)
+    const label = t[TITLE_KEY[view]]
+    document.title = !label
+      ? `${t.brand} — HTML · CSS · JS · React`
+      : label === t.brand
+        ? label
+        : `${label} — ${t.brand}`
+  }, [view, t])
+
   const setLang = (l) => {
     setLangState(l)
     save('exam.lang', l)
@@ -74,9 +110,21 @@ export default function App() {
     if (muted) play('click')
   }
 
-  const go = (s) => {
-    setScreen(s)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+  // replace = true: заменить текущую запись истории (чтобы «Назад» с результатов не вёл в законченную игру)
+  const go = (s, replace = false) => {
+    const hash = '#/' + (s === 'home' ? '' : s)
+    if (window.location.hash === hash || (s === 'home' && window.location.hash === '#/')) {
+      setScreen(s)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    if (replace) {
+      window.history.replaceState(null, '', hash)
+      setScreen(s)
+      window.scrollTo({ top: 0 })
+    } else {
+      window.location.hash = hash // hashchange обновит страницу
+    }
   }
 
   const toggleLearned = (num) => {
@@ -125,7 +173,7 @@ export default function App() {
     }
     play(right / log.length >= 0.5 ? 'win' : 'lose')
     setResult({ log, score, record })
-    go('results')
+    go('results', true)
   }
 
   const playTicket = (num) => {
@@ -148,7 +196,7 @@ export default function App() {
         t={t}
         lang={lang}
         setLang={setLang}
-        screen={screen}
+        screen={view}
         go={go}
         openSetup={openSetup}
         muted={muted}
@@ -158,7 +206,7 @@ export default function App() {
       />
 
       <main className="main">
-        {screen === 'home' && (
+        {view === 'home' && (
           <Home
             t={t}
             learned={learned}
@@ -169,7 +217,7 @@ export default function App() {
             openSetup={openSetup}
           />
         )}
-        {screen === 'study' && (
+        {view === 'study' && (
           <Study
             t={t}
             lang={lang}
@@ -178,15 +226,15 @@ export default function App() {
             onPlayTicket={playTicket}
           />
         )}
-        {screen === 'cards' && (
+        {view === 'cards' && (
           <Flashcards t={t} lang={lang} stats={stats} onAnswer={recordAnswer} />
         )}
-        {screen === 'write' && <Write t={t} lang={lang} stats={stats} onAnswer={recordAnswer} />}
-        {screen === 'exam' && <Exam t={t} lang={lang} onAnswer={recordAnswer} />}
-        {screen === 'stats' && (
+        {view === 'write' && <Write t={t} lang={lang} stats={stats} onAnswer={recordAnswer} />}
+        {view === 'exam' && <Exam t={t} lang={lang} onAnswer={recordAnswer} />}
+        {view === 'stats' && (
           <Stats t={t} lang={lang} stats={stats} onTrainWeak={trainWeak} onReset={resetStats} />
         )}
-        {screen === 'setup' && (
+        {view === 'setup' && (
           <QuizSetup
             key={JSON.stringify(setupPreset)}
             t={t}
@@ -196,7 +244,7 @@ export default function App() {
             onStart={startGame}
           />
         )}
-        {screen === 'game' && game && (
+        {view === 'game' && game && (
           <QuizGame
             key={game.key}
             gameKey={game.key}
@@ -209,7 +257,7 @@ export default function App() {
             onQuit={() => go('setup')}
           />
         )}
-        {screen === 'results' && result && (
+        {view === 'results' && result && (
           <Results
             t={t}
             lang={lang}
@@ -222,7 +270,7 @@ export default function App() {
         )}
       </main>
 
-      {screen !== 'game' && <footer className="footer">{t.footer}</footer>}
+      {view !== 'game' && <footer className="footer">{t.footer}</footer>}
     </div>
   )
 }
