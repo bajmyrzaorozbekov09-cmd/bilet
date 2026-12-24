@@ -3,6 +3,7 @@ import { BY_ID, TICKETS } from '../data/tickets.js'
 import { buildQuiz, load, save } from '../utils.js'
 import { play } from '../sound.js'
 import Code from './Code.jsx'
+import { usePersisted } from '../usePersisted.js'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -14,17 +15,17 @@ const fmt = (sec) => {
 const gradeOf = (right) => (right >= 5 ? 5 : right === 4 ? 4 : right === 3 ? 3 : 2)
 
 export default function Exam({ t, lang, onAnswer }) {
-  const [stage, setStage] = useState('setup') // setup | run | done
-  const [ticketNum, setTicketNum] = useState(null)
+  const [stage, setStage] = usePersisted('exam.ui.exam.stage', 'setup') // setup | run | done
+  const [ticketNum, setTicketNum] = usePersisted('exam.ui.exam.ticketNum', null)
   const [drawing, setDrawing] = useState(false)
-  const [minutes, setMinutes] = useState(10)
-  const [items, setItems] = useState([])
-  const [answers, setAnswers] = useState({})
-  const [idx, setIdx] = useState(0)
-  const [endAt, setEndAt] = useState(0)
-  const [startedAt, setStartedAt] = useState(0)
-  const [timeLeft, setTimeLeft] = useState(0)
-  const [result, setResult] = useState(null)
+  const [minutes, setMinutes] = usePersisted('exam.ui.exam.minutes', 10)
+  const [items, setItems] = usePersisted('exam.ui.exam.items', [])
+  const [answers, setAnswers] = usePersisted('exam.ui.exam.answers', {})
+  const [idx, setIdx] = usePersisted('exam.ui.exam.idx', 0)
+  const [endAt, setEndAt] = usePersisted('exam.ui.exam.endAt', 0)
+  const [startedAt, setStartedAt] = usePersisted('exam.ui.exam.startedAt', 0)
+  const [timeLeft, setTimeLeft] = useState(() => Math.max(0, (endAt - Date.now()) / 1000))
+  const [result, setResult] = usePersisted('exam.ui.exam.result', null)
   const [history, setHistory] = useState(() => load('exam.history', []))
   const drawRef = useRef(null)
 

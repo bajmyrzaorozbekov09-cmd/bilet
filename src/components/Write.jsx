@@ -1,9 +1,9 @@
-import { useState } from 'react'
 import { BY_ID, CATEGORIES, QUESTIONS } from '../data/tickets.js'
 import { shuffle } from '../utils.js'
 import { smartOrder } from '../stats.js'
 import { play } from '../sound.js'
 import Code from './Code.jsx'
+import { usePersisted } from '../usePersisted.js'
 
 const STOP = new Set([
   'который', 'которая', 'которые', 'чтобы', 'можно', 'например', 'через', 'нужно', 'если', 'этого',
@@ -18,6 +18,10 @@ const words = (text) =>
     .filter(Boolean)
 
 const stem = (w) => w.slice(0, 5)
+const isLatin = (w) => /^[a-z0-9]+$/.test(w)
+
+// Порог: столько процентов ключевых слов нужно, чтобы ответ засчитался.
+export const PASS = 50
 
 // Разбивает правильный ответ на части и отмечает слова, которые есть у пользователя.
 function compare(answer, userText) {
@@ -27,7 +31,8 @@ function compare(answer, userText) {
   let hit = 0
   const marked = parts.map((p, i) => {
     const w = words(p)[0]
-    if (!w || w.length < 4 || STOP.has(w)) return p
+    // Русские/кыргызские слова — от 4 букв, термины на латинице (css, dom, key) — от 3
+    if (!w || w.length < (isLatin(w) ? 3 : 4) || STOP.has(w)) return p
     keys++
     const ok = userStems.has(stem(w))
     if (ok) hit++
@@ -39,39 +44,46 @@ function compare(answer, userText) {
 const idsFor = (cat) => QUESTIONS.filter((q) => cat === 'all' || q.cat === cat)
 
 export default function Write({ t, lang, stats, onAnswer }) {
-  const [cat, setCat] = useState('all')
-  const [deck, setDeck] = useState(() => idsFor('all').map((q) => q.id))
-  const [idx, setIdx] = useState(0)
-  const [text, setText] = useState('')
-  const [checked, setChecked] = useState(false)
-  const [score, setScore] = useState({ ok: 0, no: 0 })
+  const [cat, setCat] = usePersisted('exam.ui.write.cat', 'all')
+  const [deck, setDeck] = usePersisted('exam.ui.write.deck', () => idsFor('all').map((q) => q.id))
+  const [idx, setIdx] = usePersisted('exam.ui.write.idx', 0)
+  const [text, setText] = usePersisted('exam.ui.write.text', '')
+  const [checked, setChecked] = usePersisted('exam.ui.write.checked', false)
+  const [score, setScore] = usePersisted('exam.ui.write.score', { ok: 0, no: 0 })
+  const [override, setOverride] = usePersisted('exam.ui.write.override', null) // ручное исправление вердикта
 
   const reset = (ids) => {
     setDeck(ids)
     setIdx(0)
     setText('')
     setChecked(false)
+    setOverride(null)
     setScore({ ok: 0, no: 0 })
   }
 
   const done = idx >= deck.length
   const q = done ? null : BY_ID[deck[idx]]
   const result = checked && q ? compare(q.a[lang], text) : null
+  const empty = !text.trim()
+  const autoOk = !!result && !empty && result.pct >= PASS
+  const ok = override ?? autoOk
 
   const check = () => {
-    if (checked) return
+    if (checked || !q) return
     setChecked(true)
-    play('flip')
+    const r = compare(q.a[lang], text)
+    play(text.trim() && r.pct >= PASS ? 'correct' : 'wrong')
   }
 
   const grade = (ok) => {
     onAnswer(q.id, ok)
     setScore({ ok: score.ok + (ok ? 1 : 0), no: score.no + (ok ? 0 : 1) })
-    play(ok ? 'correct' : 'click')
+    play('click')
     if (idx + 1 >= deck.length) play('win')
     setIdx(idx + 1)
     setText('')
     setChecked(false)
+    setOverride(null)
   }
 
   const pct = deck.length ? Math.round((idx / deck.length) * 100) : 0
@@ -153,31 +165,49 @@ export default function Write({ t, lang, stats, onAnswer }) {
             </>
           ) : (
             <div className="write-result slide-in">
-              {text.trim() && (
-                <div className="write-box mine">
-                  <small>{t.yourText}</small>
-                  <p>{text}</p>
-                </div>
+              <div className={`verdict-banner ${ok ? 'ok' : 'no'}`} role="status">
+                <span className="verdict-icon" aria-hidden="true">{ok ? '✓' : '✕'}</span>
+                <span className="verdict-text">
+                  <strong>{ok ? t.correct : t.wrong}</strong>
+                  <small>
+                    {empty
+                      ? t.emptyAnswer
+                      : `${t.match}: ${result.pct}% · ${t.passNeed} ${PASS}%`}
+                    {override !== null && ` · ${t.changedByYou}`}
+                  </small>
+                </span>
+              </div>
+
+              {!empty && (
+                <>
+                  <div className="bar match-bar" aria-hidden="true">
+                    <span style={{ width: `${result.pct}%` }} />
+                  </div>
+                  <div className="write-box mine">
+                    <small>{t.yourText}</small>
+                    <p>{text}</p>
+                  </div>
+                </>
               )}
+
               <div className="write-box right">
                 <small>✓ {t.rightAnswer}</small>
-                <p>{text.trim() ? result.marked : q.a[lang]}</p>
+                <p>{empty ? q.a[lang] : result.marked}</p>
+                {!empty && <small className="match-hint">{t.matchHint}</small>}
               </div>
-              {text.trim() && (
-                <div className="match">
-                  <div className="match-top">
-                    <span>{t.match}</span>
-                    <strong>{result.pct}%</strong>
-                  </div>
-                  <div className="bar"><span style={{ width: `${result.pct}%` }} /></div>
-                  <small className="muted">{t.matchHint}</small>
-                </div>
-              )}
+
               <Code code={q.code} label={t.codeExample} />
+
               <div className="write-actions">
-                <button className="btn btn-outline btn-lg" onClick={() => grade(false)}>✕ {t.iDidnt}</button>
-                <button className="btn btn-red btn-lg" onClick={() => grade(true)}>✓ {t.iKnew}</button>
+                <button className="btn btn-red btn-lg" onClick={() => grade(ok)} autoFocus>
+                  {t.next} →
+                </button>
               </div>
+              {!empty && (
+                <button className="override-btn" onClick={() => setOverride(!ok)}>
+                  {ok ? t.countAsWrong : t.countAsRight}
+                </button>
+              )}
             </div>
           )}
         </section>

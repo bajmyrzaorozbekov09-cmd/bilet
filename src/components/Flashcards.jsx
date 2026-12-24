@@ -1,19 +1,20 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { BY_ID, CATEGORIES, QUESTIONS } from '../data/tickets.js'
 import { shuffle } from '../utils.js'
 import { play } from '../sound.js'
 import { smartOrder } from '../stats.js'
 import Code from './Code.jsx'
+import { usePersisted } from '../usePersisted.js'
 
 const idsFor = (cat) => QUESTIONS.filter((q) => cat === 'all' || q.cat === cat).map((q) => q.id)
 
 export default function Flashcards({ t, lang, stats, onAnswer }) {
-  const [cat, setCat] = useState('all')
-  const [deck, setDeck] = useState(() => idsFor('all'))
-  const [idx, setIdx] = useState(0)
-  const [flipped, setFlipped] = useState(false)
-  const [known, setKnown] = useState([])
-  const [unknown, setUnknown] = useState([])
+  const [cat, setCat] = usePersisted('exam.ui.cards.cat', 'all')
+  const [deck, setDeck] = usePersisted('exam.ui.cards.deck', () => idsFor('all'))
+  const [idx, setIdx] = usePersisted('exam.ui.cards.idx', 0)
+  const [flipped, setFlipped] = usePersisted('exam.ui.cards.flipped', false)
+  const [known, setKnown] = usePersisted('exam.ui.cards.known', [])
+  const [unknown, setUnknown] = usePersisted('exam.ui.cards.unknown', [])
 
   const reset = (ids) => {
     setDeck(ids)

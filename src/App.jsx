@@ -15,16 +15,17 @@ import Stats from './components/Stats.jsx'
 import { addAnswer, smartOrder, weakQuestions } from './stats.js'
 import { isMuted, setMuted, play } from './sound.js'
 import './App.css'
+import { usePersisted, clearPersisted } from './usePersisted.js'
 
 export default function App() {
   const [lang, setLangState] = useState(() => load('exam.lang', 'ru'))
-  const [screen, setScreen] = useState('home')
+  const [screen, setScreen] = usePersisted('exam.ui.app.screen', 'home')
   const [learned, setLearned] = useState(() => load('exam.learned', []))
   const [best, setBest] = useState(() => load('exam.best', 0))
   const [bestAcc, setBestAcc] = useState(() => load('exam.bestAcc', 0))
-  const [setupPreset, setSetupPreset] = useState(null)
-  const [game, setGame] = useState(null) // { quiz, timer, config, key }
-  const [result, setResult] = useState(null) // { log, score, record }
+  const [setupPreset, setSetupPreset] = usePersisted('exam.ui.app.setupPreset', null)
+  const [game, setGame] = usePersisted('exam.ui.app.game', null) // { quiz, timer, config, key }
+  const [result, setResult] = usePersisted('exam.ui.app.result', null) // { log, score, record }
   const [muted, setMutedState] = useState(isMuted)
   const [stats, setStats] = useState(() => load('exam.stats', {}))
 
@@ -100,6 +101,7 @@ export default function App() {
     if (pool.length === 0) pool = QUESTIONS
     const smart = config.smart && config.source !== 'ticket'
     play('start')
+    clearPersisted('exam.ui.quiz.') // состояние прошлой игры больше не нужно
     setGame({
       quiz: buildQuiz(smart ? smartOrder(pool, stats) : pool, config.count, smart),
       timer: config.timer,
@@ -197,6 +199,7 @@ export default function App() {
         {screen === 'game' && game && (
           <QuizGame
             key={game.key}
+            gameKey={game.key}
             t={t}
             lang={lang}
             quiz={game.quiz}

@@ -1,21 +1,25 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { BY_ID } from '../data/tickets.js'
 import { play } from '../sound.js'
+import { usePersisted } from '../usePersisted.js'
 
 const SHAPES = ['▲', '◆', '●', '■']
 
-export default function QuizGame({ t, lang, quiz, timer, onAnswer, onFinish, onQuit }) {
-  const [idx, setIdx] = useState(0)
-  const [phase, setPhase] = useState('question') // question | reveal
-  const [chosen, setChosen] = useState(null)
-  const [timeLeft, setTimeLeft] = useState(timer)
-  const [score, setScore] = useState(0)
-  const [streak, setStreak] = useState(0)
-  const [gained, setGained] = useState(0)
-  const [log, setLog] = useState([])
-  const [hintUsed, setHintUsed] = useState(false)
-  const [hidden, setHidden] = useState([])
-  const startRef = useRef(0)
+export default function QuizGame({ t, lang, gameKey, quiz, timer, onAnswer, onFinish, onQuit }) {
+  const [idx, setIdx] = usePersisted(`exam.ui.quiz.${gameKey}.idx`, 0)
+  const [phase, setPhase] = usePersisted(`exam.ui.quiz.${gameKey}.phase`, 'question') // question | reveal
+  const [chosen, setChosen] = usePersisted(`exam.ui.quiz.${gameKey}.chosen`, null)
+  const [timeLeft, setTimeLeft] = usePersisted(`exam.ui.quiz.${gameKey}.timeLeft`, timer)
+  const [score, setScore] = usePersisted(`exam.ui.quiz.${gameKey}.score`, 0)
+  const [streak, setStreak] = usePersisted(`exam.ui.quiz.${gameKey}.streak`, 0)
+  const [gained, setGained] = usePersisted(`exam.ui.quiz.${gameKey}.gained`, 0)
+  const [log, setLog] = usePersisted(`exam.ui.quiz.${gameKey}.log`, [])
+  const [hintUsed, setHintUsed] = usePersisted(`exam.ui.quiz.${gameKey}.hintUsed`, false)
+  const [hidden, setHidden] = usePersisted(`exam.ui.quiz.${gameKey}.hidden`, [])
+  // Момент, когда закончится время на текущий вопрос
+  const deadlineRef = useRef(0)
+  // После перезагрузки страницы таймер продолжает с сохранённого остатка
+  const resumeRef = useRef({ idx, left: timeLeft })
 
   const item = quiz[idx]
   const q = BY_ID[item.qid]
@@ -24,7 +28,7 @@ export default function QuizGame({ t, lang, quiz, timer, onAnswer, onFinish, onQ
   const answer = (optId) => {
     if (phase !== 'question' || (optId && hidden.includes(optId))) return
     const correct = optId === item.qid
-    const left = timer ? Math.max(0, timer - (performance.now() - startRef.current) / 1000) : 0
+    const left = timer ? Math.max(0, (deadlineRef.current - performance.now()) / 1000) : 0
     const newStreak = correct ? streak + 1 : 0
     const points = correct
       ? Math.round(timer ? 500 + 500 * (left / timer) : 1000) + Math.min(newStreak - 1, 5) * 100
@@ -68,11 +72,13 @@ export default function QuizGame({ t, lang, quiz, timer, onAnswer, onFinish, onQ
 
   useEffect(() => {
     if (phase !== 'question') return
-    startRef.current = performance.now()
+    const resume = resumeRef.current
+    const startLeft = resume.idx === idx ? Math.min(resume.left, timer) : timer
+    deadlineRef.current = performance.now() + startLeft * 1000
     if (!timer) return
     let lastSec = null
     const id = setInterval(() => {
-      const left = timer - (performance.now() - startRef.current) / 1000
+      const left = (deadlineRef.current - performance.now()) / 1000
       if (left <= 0) {
         clearInterval(id)
         setTimeLeft(0)
@@ -85,7 +91,7 @@ export default function QuizGame({ t, lang, quiz, timer, onAnswer, onFinish, onQ
       }
     }, 100)
     return () => clearInterval(id)
-  }, [idx, phase, timer])
+  }, [idx, phase, timer, setTimeLeft])
 
   const onKey = useEffectEvent((e) => {
     if (phase === 'question' && ['1', '2', '3', '4'].includes(e.key)) {

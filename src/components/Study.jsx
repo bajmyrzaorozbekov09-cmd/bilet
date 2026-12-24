@@ -1,6 +1,14 @@
-import { useState } from 'react'
 import { CATEGORIES, QUESTIONS, TICKETS } from '../data/tickets.js'
 import Code from './Code.jsx'
+import { usePersisted } from '../usePersisted.js'
+
+// Случайный номер билета, не совпадающий с текущим
+function randomTicketNum(current) {
+  let n
+  do n = 1 + Math.floor(Math.random() * TICKETS.length)
+  while (n === current && TICKETS.length > 1)
+  return n
+}
 
 function QAItem({ q, lang, t, open, onToggle, showTicket }) {
   return (
@@ -24,10 +32,12 @@ function QAItem({ q, lang, t, open, onToggle, showTicket }) {
 }
 
 export default function Study({ t, lang, learned, toggleLearned, onPlayTicket }) {
-  const [cat, setCat] = useState('all')
-  const [query, setQuery] = useState('')
-  const [ticketNum, setTicketNum] = useState(null)
-  const [revealed, setRevealed] = useState(() => new Set())
+  const [cat, setCat] = usePersisted('exam.ui.study.cat', 'all')
+  const [query, setQuery] = usePersisted('exam.ui.study.query', '')
+  const [ticketNum, setTicketNum] = usePersisted('exam.ui.study.ticketNum', null)
+  const [revealedList, setRevealedList] = usePersisted('exam.ui.study.revealed', [])
+  const revealed = new Set(revealedList)
+  const setRevealed = (set) => setRevealedList([...set])
 
   const toggle = (id) => {
     const next = new Set(revealed)
@@ -48,9 +58,7 @@ export default function Study({ t, lang, learned, toggleLearned, onPlayTicket })
   }
 
   const randomTicket = () => {
-    let n
-    do n = 1 + Math.floor(Math.random() * TICKETS.length)
-    while (n === ticketNum && TICKETS.length > 1)
+    const n = randomTicketNum(ticketNum)
     setCat('all')
     setQuery('')
     const ids = TICKETS[n - 1].questions.map((q) => q.id)
