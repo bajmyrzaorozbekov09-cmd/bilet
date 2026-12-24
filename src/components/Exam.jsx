@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { BY_ID, TICKETS } from '../data/tickets.js'
 import { buildQuiz, load, save } from '../utils.js'
 import { play } from '../sound.js'
+import Code from './Code.jsx'
 
 const LETTERS = ['A', 'B', 'C', 'D']
 
@@ -12,7 +13,7 @@ const fmt = (sec) => {
 
 const gradeOf = (right) => (right >= 5 ? 5 : right === 4 ? 4 : right === 3 ? 3 : 2)
 
-export default function Exam({ t, lang }) {
+export default function Exam({ t, lang, onAnswer }) {
   const [stage, setStage] = useState('setup') // setup | run | done
   const [ticketNum, setTicketNum] = useState(null)
   const [drawing, setDrawing] = useState(false)
@@ -65,6 +66,7 @@ export default function Exam({ t, lang }) {
     if (stage !== 'run') return
     if (!auto && Object.keys(answers).length < items.length && !window.confirm(t.submitWarn)) return
     const right = items.filter((it) => answers[it.qid] === it.qid).length
+    items.forEach((it) => onAnswer(it.qid, answers[it.qid] === it.qid))
     const grade = gradeOf(right)
     const spent = Math.min(Date.now() - startedAt, minutes * 60 * 1000) / 1000
     setResult({ right, grade, auto, spent })
@@ -289,9 +291,9 @@ export default function Exam({ t, lang }) {
           <span>⏱ {fmt(result.spent)} {t.timeSpent}</span>
         </div>
         <div className="row-gap center">
-          <button className="btn btn-white btn-lg" onClick={() => start(ticketNum)}>↺ {t.retake}</button>
+          <button className="btn btn-red btn-lg" onClick={() => start(ticketNum)}>↺ {t.retake}</button>
           <button
-            className="btn btn-ghost-light btn-lg"
+            className="btn btn-outline btn-lg"
             onClick={() => {
               setTicketNum(null)
               setStage('setup')
@@ -324,6 +326,7 @@ export default function Exam({ t, lang }) {
                 <p className="review-right">
                   <b>✓ {t.rightAnswer}:</b> {q.a[lang]}
                 </p>
+                {!ok && <Code code={q.code} label={t.codeExample} />}
               </article>
             )
           })}

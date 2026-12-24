@@ -1,40 +1,102 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
+/* ============ Дизайн-токены: светлая тема ============ */
 :root {
-  --red: #e01e37;
-  --red-2: #c1121f;
-  --red-3: #9d0208;
-  --red-4: #6a040f;
-  --rose: #ff4d6d;
-  --pink: #fff0f2;
-  --pink-2: #ffe1e6;
-  --white: #ffffff;
-  --ink: #1d0b10;
-  --ink-2: #4a2a31;
-  --muted: #8c6b72;
-  --line: #f3d3d9;
-  --good: #1f9d55;
-  --radius: 20px;
-  --shadow-sm: 0 2px 8px rgba(157, 2, 8, 0.08);
-  --shadow: 0 12px 32px -8px rgba(157, 2, 8, 0.22);
-  --shadow-lg: 0 24px 60px -12px rgba(106, 4, 15, 0.35);
-  --grad: linear-gradient(135deg, #ff3b4f 0%, #e01e37 40%, #9d0208 100%);
-  --bg: #fffafb;
-  --surface: #ffffff;
-  --glass: rgba(255, 255, 255, 0.85);
-  --soft: #f4eef0;
-  --dark: #1d0b10;
-  --dots: rgba(224, 30, 55, 0.08);
   color-scheme: light;
 
-  font-family: 'Montserrat', system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: var(--ink);
+  --accent: #e01e37;
+  --accent-hover: #c41730;
+  --accent-text: #c41730; /* красный текст на светлом фоне: контраст ≥ 5:1 */
+  --accent-soft: #fdecee;
+  --on-accent: #ffffff;
+
+  --bg: #f7f7f8;
+  --surface: #ffffff;
+  --surface-2: #f0f0f2;
+  --border: #e3e3e7;
+  --border-strong: #cfcfd6;
+
+  --text: #18181b;
+  --text-2: #3f3f46;
+  --muted: #5d5d68; /* 6:1 на #f7f7f8 */
+
+  --success: #127036;
+  --success-soft: #e7f6ec;
+  --danger: #c41730;
+  --danger-soft: #fdecee;
+  --warn: #b45309;
+  --warn-soft: #fdf3e4;
+
+  --shape-1: #e01e37;
+  --shape-2: #3f3f46;
+  --shape-3: #2563eb;
+  --shape-4: #d97706;
+
+  --code-bg: #18181b;
+  --code-border: #27272a;
+
+  --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.05);
+  --shadow: 0 4px 14px -4px rgba(16, 16, 20, 0.1);
+  --shadow-lg: 0 14px 34px -10px rgba(16, 16, 20, 0.2);
+
+  --radius: 16px;
+  --radius-sm: 12px;
+  --header-h: 60px;
+  --tabbar-h: 64px;
+  --read: 700px;
+
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 0.15s;
+  --mid: 0.25s;
+
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
   background: var(--bg);
-  transition: background 0.4s, color 0.4s;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-size-adjust: 100%;
 }
 
+/* ============ Тёмная тема ============ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --accent-text: #ff6b7d; /* 6:1 на #121214 */
+  --accent-soft: rgba(224, 30, 55, 0.16);
+
+  --bg: #121214;
+  --surface: #1b1b1f;
+  --surface-2: #25252b;
+  --border: #2e2e35;
+  --border-strong: #42424b;
+
+  --text: #ededf0;
+  --text-2: #cfcfd6;
+  --muted: #a3a3ad;
+
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --danger: #ff6b7d;
+  --danger-soft: rgba(255, 107, 125, 0.13);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+
+  --shape-2: #71717a;
+  --shape-3: #3b82f6;
+
+  --code-bg: #0c0c0e;
+  --code-border: #2a2a30;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* ============ База ============ */
 *,
 *::before,
 *::after {
@@ -48,16 +110,19 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(224, 30, 55, 0.07), transparent 40%),
-    radial-gradient(circle at 90% 30%, rgba(224, 30, 55, 0.05), transparent 40%),
-    radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 22px 22px,
-    var(--bg);
-  transition: background-color 0.4s;
+  background: var(--bg);
+  transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease);
+}
+
+@media (min-width: 768px) {
+  :root {
+    font-size: 17px;
+  }
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -66,10 +131,12 @@ button {
   cursor: pointer;
   border: none;
   background: none;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {
-  cursor: default;
+  cursor: not-allowed;
 }
 
 h1,
@@ -80,42 +147,41 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+}
+
 ::selection {
-  background: var(--red);
-  color: #fff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
+/* Видимый фокус для клавиатуры */
 :focus-visible {
-  outline: 3px solid var(--rose);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+  border-radius: 6px;
 }
 
-/* ============ Тёмная тема ============ */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #12060a;
-  --surface: #1e0c11;
-  --glass: rgba(24, 9, 13, 0.85);
-  --soft: #2a1419;
-  --dark: #0a0305;
-  --dots: rgba(255, 77, 109, 0.09);
-  --ink: #fbeef0;
-  --ink-2: #e7c9cf;
-  --muted: #b08d95;
-  --line: #3d1a22;
-  --pink: #2c0f16;
-  --pink-2: #45141e;
-  --red-2: #ff4d63;
-  --red-3: #ff7a8c;
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
-  --shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.65);
-  --shadow-lg: 0 26px 60px -14px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 77, 109, 0.08);
-}
-
-:root[data-theme='dark'] body {
-  background:
-    radial-gradient(circle at 10% 0%, rgba(224, 30, 55, 0.18), transparent 45%),
-    radial-gradient(circle at 90% 30%, rgba(224, 30, 55, 0.1), transparent 40%),
-    radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 22px 22px,
-    var(--bg);
+/* Уменьшенное движение */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

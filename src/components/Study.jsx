@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { CATEGORIES, QUESTIONS, TICKETS } from '../data/tickets.js'
+import Code from './Code.jsx'
 
 function QAItem({ q, lang, t, open, onToggle, showTicket }) {
   return (
@@ -12,6 +13,7 @@ function QAItem({ q, lang, t, open, onToggle, showTicket }) {
       <div className="qa-answer">
         <div className="qa-answer-inner">
           <p>{q.a[lang]}</p>
+          <Code code={q.code} label={t.codeExample} />
         </div>
       </div>
       <button className="qa-toggle" onClick={onToggle}>
@@ -133,7 +135,7 @@ export default function Study({ t, lang, learned, toggleLearned, onPlayTicket })
       ) : ticket ? (
         <section className="ticket-view" key={ticket.num}>
           <div className="ticket-banner">
-            <button className="btn btn-ghost-light btn-sm" onClick={() => setTicketNum(null)}>
+            <button className="btn btn-outline btn-sm" onClick={() => setTicketNum(null)}>
               ← {t.tickets}
             </button>
             <h3>{t.ticket} {ticket.num}</h3>

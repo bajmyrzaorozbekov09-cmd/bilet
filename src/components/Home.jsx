@@ -1,72 +1,116 @@
-import { CATEGORIES, QUESTIONS, TICKETS } from '../data/tickets.js'
+import { QUESTIONS, TICKETS } from '../data/tickets.js'
+import { summarize } from '../stats.js'
+import Icon from './Icon.jsx'
 
-export default function Home({ t, learned, best, go, openSetup }) {
-  const pct = Math.round((learned.length / TICKETS.length) * 100)
-  const modes = [
-    { id: 'study', icon: '📖', title: t.study, text: t.modeStudyText, action: () => go('study') },
-    { id: 'cards', icon: '🃏', title: t.cards, text: t.modeCardsText, action: () => go('cards') },
-    { id: 'game', icon: '🏆', title: t.game, text: t.modeGameText, action: openSetup, hot: true },
-    { id: 'exam', icon: '📝', title: t.exam, text: t.modeExamText, action: () => go('exam') },
+function Progress({ value, label }) {
+  return (
+    <div
+      className="progress"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value}
+      aria-label={label}
+    >
+      <span style={{ width: `${value}%` }} />
+    </div>
+  )
+}
+
+export default function Home({ t, learned, best, bestAcc, stats, go, openSetup }) {
+  const s = summarize(stats)
+  const ticketsPct = Math.round((learned.length / TICKETS.length) * 100)
+  const cardsPct = Math.round((s.mastered / QUESTIONS.length) * 100)
+
+  const main = [
+    {
+      id: 'study',
+      icon: 'book',
+      title: t.study,
+      text: t.modeStudyText,
+      value: `${learned.length}/${TICKETS.length}`,
+      caption: t.statLearned,
+      pct: ticketsPct,
+      action: () => go('study'),
+    },
+    {
+      id: 'cards',
+      icon: 'cards',
+      title: t.cards,
+      text: t.modeCardsText,
+      value: `${s.mastered}/${QUESTIONS.length}`,
+      caption: t.statsMastered,
+      pct: cardsPct,
+      action: () => go('cards'),
+    },
+    {
+      id: 'game',
+      icon: 'play',
+      title: t.game,
+      text: t.modeGameText,
+      value: `${bestAcc}%`,
+      caption: `${t.bestAcc} · ${t.record}: ${best}`,
+      pct: bestAcc,
+      action: openSetup,
+      primary: true,
+    },
+  ]
+
+  const extra = [
+    { id: 'write', icon: 'pen', title: t.write, text: t.modeWriteText },
+    { id: 'exam', icon: 'exam', title: t.exam, text: t.modeExamText },
+    { id: 'stats', icon: 'chart', title: t.stats, text: t.modeStatsText },
   ]
 
   return (
     <div className="home fade-in">
-      <section className="hero">
-        <div className="hero-bg" aria-hidden="true">
-          <span className="ring r1" />
-          <span className="ring r2" />
-          <span className="ring r3" />
-        </div>
-        <div className="hero-content">
-          <div className="chips">
-            {CATEGORIES.map((c) => (
-              <span key={c} className="chip chip-light">{c}</span>
-            ))}
-          </div>
-          <h1>{t.heroTitle}</h1>
-          <p>{t.heroText}</p>
-          <div className="hero-actions">
-            <button className="btn btn-white btn-lg" onClick={openSetup}>
-              ▶ {t.startGame}
-            </button>
-            <button className="btn btn-ghost-light btn-lg" onClick={() => go('study')}>
-              {t.startStudy}
-            </button>
-          </div>
-        </div>
-
-        <div className="hero-stats">
-          <div className="stat">
-            <div className="ring-progress" style={{ '--p': pct }}>
-              <span>{learned.length}/{TICKETS.length}</span>
-            </div>
-            <small>{t.statLearned}</small>
-          </div>
-          <div className="stat">
-            <strong>{best}</strong>
-            <small>{t.statBest}</small>
-          </div>
-          <div className="stat">
-            <strong>{QUESTIONS.length}</strong>
-            <small>{t.statQuestions}</small>
-          </div>
+      <section className="intro">
+        <p className="eyebrow">{t.brandSub}</p>
+        <h1>{t.heroTitle}</h1>
+        <p className="lead">{t.heroText}</p>
+        <div className="intro-actions">
+          <button className="btn btn-red btn-lg" onClick={openSetup}>
+            <Icon name="play" size={18} /> {t.startGame}
+          </button>
+          <button className="btn btn-outline btn-lg" onClick={() => go('study')}>
+            {t.startStudy}
+          </button>
         </div>
       </section>
 
-      <section className="modes">
-        {modes.map((m, i) => (
+      <section className="mode-grid" aria-label={t.modes}>
+        {main.map((m) => (
           <button
             key={m.id}
-            className={`mode-card ${m.hot ? 'hot' : ''}`}
-            style={{ animationDelay: `${i * 80}ms` }}
+            className={`mode-card ${m.primary ? 'primary' : ''}`}
             onClick={m.action}
           >
-            <span className="mode-icon">{m.icon}</span>
-            <h3>{m.title}</h3>
-            <p>{m.text}</p>
-            <span className="mode-go">{t.open} →</span>
+            <span className="mode-top">
+              <span className="mode-icon"><Icon name={m.icon} /></span>
+              <span className="mode-value">{m.value}</span>
+            </span>
+            <span className="mode-title">{m.title}</span>
+            <span className="mode-text">{m.text}</span>
+            <Progress value={m.pct} label={`${m.title}: ${m.pct}%`} />
+            <span className="mode-caption">{m.caption}</span>
           </button>
         ))}
+      </section>
+
+      <section className="extra">
+        <h2 className="section-title">{t.otherModes}</h2>
+        <div className="extra-list">
+          {extra.map((m) => (
+            <button key={m.id} className="extra-item" onClick={() => go(m.id)}>
+              <span className="mode-icon small"><Icon name={m.icon} size={20} /></span>
+              <span className="extra-text">
+                <strong>{m.title}</strong>
+                <small>{m.text}</small>
+              </span>
+              <Icon name="arrow" size={18} />
+            </button>
+          ))}
+        </div>
       </section>
     </div>
   )

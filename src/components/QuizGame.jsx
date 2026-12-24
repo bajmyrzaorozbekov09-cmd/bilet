@@ -4,7 +4,7 @@ import { play } from '../sound.js'
 
 const SHAPES = ['▲', '◆', '●', '■']
 
-export default function QuizGame({ t, lang, quiz, timer, onFinish, onQuit }) {
+export default function QuizGame({ t, lang, quiz, timer, onAnswer, onFinish, onQuit }) {
   const [idx, setIdx] = useState(0)
   const [phase, setPhase] = useState('question') // question | reveal
   const [chosen, setChosen] = useState(null)
@@ -36,6 +36,7 @@ export default function QuizGame({ t, lang, quiz, timer, onFinish, onQuit }) {
     setGained(points)
     setLog([...log, { qid: item.qid, chosen: optId, correct, points }])
     play(correct ? 'correct' : optId === null ? 'timeup' : 'wrong')
+    onAnswer(item.qid, correct)
   }
 
   const takeHint = () => {
@@ -194,7 +195,7 @@ export default function QuizGame({ t, lang, quiz, timer, onFinish, onQuit }) {
               <span className="feedback-right">{t.rightAnswer}: {q.a[lang]}</span>
             )}
           </div>
-          <button className="btn btn-white btn-lg" onClick={next} autoFocus>
+          <button className="btn btn-red btn-lg" onClick={next} autoFocus>
             {isLast ? t.finish : t.next} →
           </button>
         </div>

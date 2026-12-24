@@ -2,10 +2,12 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { BY_ID, CATEGORIES, QUESTIONS } from '../data/tickets.js'
 import { shuffle } from '../utils.js'
 import { play } from '../sound.js'
+import { smartOrder } from '../stats.js'
+import Code from './Code.jsx'
 
 const idsFor = (cat) => QUESTIONS.filter((q) => cat === 'all' || q.cat === cat).map((q) => q.id)
 
-export default function Flashcards({ t, lang }) {
+export default function Flashcards({ t, lang, stats, onAnswer }) {
   const [cat, setCat] = useState('all')
   const [deck, setDeck] = useState(() => idsFor('all'))
   const [idx, setIdx] = useState(0)
@@ -36,6 +38,7 @@ export default function Flashcards({ t, lang }) {
 
   const mark = (isKnown) => {
     if (!card) return
+    onAnswer(card.id, isKnown)
     if (isKnown) setKnown([...known, card.id])
     else setUnknown([...unknown, card.id])
     play(isKnown ? 'correct' : 'click')
@@ -66,6 +69,12 @@ export default function Flashcards({ t, lang }) {
       <div className="page-head">
         <h2>{t.cards}</h2>
         <div className="row-gap">
+          <button
+            className="btn btn-outline"
+            onClick={() => reset(smartOrder(QUESTIONS.filter((q) => deck.includes(q.id)), stats).map((q) => q.id))}
+          >
+            🧠 {t.weakFirst}
+          </button>
           <button className="btn btn-outline" onClick={() => reset(shuffle(deck))}>🔀 {t.shuffle}</button>
           <button className="btn btn-outline" onClick={() => reset(idsFor(cat))}>↺ {t.restart}</button>
         </div>
@@ -136,16 +145,21 @@ export default function Flashcards({ t, lang }) {
               </div>
             </div>
           </div>
+          {flipped && card.code && (
+            <div className="cards-code slide-in">
+              <Code code={card.code} label={t.codeExample} />
+            </div>
+          )}
           <div className="cards-actions">
-            <button className="btn btn-white btn-lg flip-btn" onClick={flip}>
+            <button className="btn btn-outline btn-lg flip-btn" onClick={flip}>
               ↻ {flipped ? t.hideAnswer : t.showAnswer}
             </button>
           </div>
           <div className="cards-actions">
-            <button className="btn btn-outline btn-lg" onClick={() => mark(false)}>✕ {t.dontKnow}</button>
+            <button className="btn btn-outline btn-lg" onClick={() => mark(false)}>↺ {t.unknown}</button>
             <button className="btn btn-red btn-lg" onClick={() => mark(true)}>✓ {t.know}</button>
           </div>
-          <p className="muted center small">Space — ↻ · ← {t.dontKnow} · → {t.know}</p>
+          <p className="muted center small">Space — ↻ · ← {t.unknown} · → {t.know}</p>
         </>
       )}
     </div>

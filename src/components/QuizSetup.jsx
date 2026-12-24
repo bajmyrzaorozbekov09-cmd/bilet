@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { CATEGORIES, QUESTIONS, TICKETS } from '../data/tickets.js'
 
-const DEFAULT = { source: 'all', cat: 'HTML', ticket: 1, count: 10, timer: 20 }
+const DEFAULT = { source: 'all', cat: 'HTML', ticket: 1, count: 10, timer: 20, smart: true }
 
-export default function QuizSetup({ t, preset, last, onStart }) {
-  const [cfg, setCfg] = useState(() => ({ ...DEFAULT, ...last, ...preset }))
+export default function QuizSetup({ t, preset, last, weakCount, onStart }) {
+  const [cfg, setCfg] = useState(() => {
+    const c = { ...DEFAULT, ...last, ...preset }
+    if (c.source === 'weak' && !weakCount) c.source = 'all'
+    return c
+  })
   const set = (patch) => setCfg((c) => ({ ...c, ...patch }))
 
   const poolSize =
@@ -12,7 +16,9 @@ export default function QuizSetup({ t, preset, last, onStart }) {
       ? QUESTIONS.filter((q) => q.cat === cfg.cat).length
       : cfg.source === 'ticket'
         ? 5
-        : QUESTIONS.length
+        : cfg.source === 'weak'
+          ? weakCount
+          : QUESTIONS.length
   const counts = [5, 10, 20, 0].filter((c) => c === 0 || c < poolSize)
   const count = cfg.count && cfg.count < poolSize ? cfg.count : 0
 
@@ -34,6 +40,7 @@ export default function QuizSetup({ t, preset, last, onStart }) {
               ['all', t.allTickets],
               ['cat', t.byCategory],
               ['ticket', t.byTicket],
+              ...(weakCount ? [['weak', `🎯 ${t.weakSource} (${weakCount})`]] : []),
             ].map(([v, label]) => (
               <button key={v} className={cfg.source === v ? 'active' : ''} onClick={() => set({ source: v })}>
                 {label}
@@ -93,6 +100,17 @@ export default function QuizSetup({ t, preset, last, onStart }) {
             ))}
           </div>
         </div>
+
+        {cfg.source !== 'ticket' && cfg.source !== 'weak' && (
+          <label className={`switch-row ${cfg.smart ? 'on' : ''}`}>
+            <input type="checkbox" checked={cfg.smart} onChange={(e) => set({ smart: e.target.checked })} />
+            <span className="switch" aria-hidden="true"><span /></span>
+            <span className="switch-text">
+              <strong>🧠 {t.smart}</strong>
+              <small>{t.smartText}</small>
+            </span>
+          </label>
+        )}
 
         <button
           className="btn btn-red btn-xl btn-block pulse"

@@ -1,4 +1,5 @@
 import { BY_ID } from '../data/tickets.js'
+import Code from './Code.jsx'
 
 const CONFETTI = Array.from({ length: 40 }, (_, i) => ({
   left: (i * 37) % 100,
@@ -61,9 +62,9 @@ export default function Results({ t, lang, result, best, onAgain, onSetup, onHom
         </div>
 
         <div className="row-gap center">
-          <button className="btn btn-white btn-lg" onClick={onAgain}>↺ {t.playAgain}</button>
-          <button className="btn btn-ghost-light btn-lg" onClick={onSetup}>⚙ {t.game}</button>
-          <button className="btn btn-ghost-light btn-lg" onClick={onHome}>⌂ {t.toHome}</button>
+          <button className="btn btn-red btn-lg" onClick={onAgain}>↺ {t.playAgain}</button>
+          <button className="btn btn-outline btn-lg" onClick={onSetup}>⚙ {t.game}</button>
+          <button className="btn btn-outline btn-lg" onClick={onHome}>⌂ {t.toHome}</button>
         </div>
       </section>
 
@@ -88,6 +89,7 @@ export default function Results({ t, lang, result, best, onAgain, onSetup, onHom
                   <p className="review-right">
                     <b>✓ {t.rightAnswer}:</b> {q.a[lang]}
                   </p>
+                  <Code code={q.code} label={t.codeExample} />
                 </article>
               )
             })}

@@ -1,3 +1,5 @@
+import { CODE } from './code.js'
+
 // Каждый вопрос: [категория, тема, вопрос RU, ответ RU, вопрос KY, ответ KY]
 // «тема» нужна, чтобы в игре не подставлять в неверные варианты ответ на похожий вопрос.
 const RAW = [
@@ -134,6 +136,7 @@ export const QUESTIONS = RAW.flatMap((ticket, t) =>
     topic,
     q: { ru: qRu, ky: qKy },
     a: { ru: aRu, ky: aKy },
+    code: CODE[`${t + 1}-${i + 1}`] || null,
   })),
 )
 

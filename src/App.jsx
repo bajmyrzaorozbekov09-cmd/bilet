@@ -10,6 +10,9 @@ import QuizSetup from './components/QuizSetup.jsx'
 import QuizGame from './components/QuizGame.jsx'
 import Results from './components/Results.jsx'
 import Exam from './components/Exam.jsx'
+import Write from './components/Write.jsx'
+import Stats from './components/Stats.jsx'
+import { addAnswer, smartOrder, weakQuestions } from './stats.js'
 import { isMuted, setMuted, play } from './sound.js'
 import './App.css'
 
@@ -18,10 +21,26 @@ export default function App() {
   const [screen, setScreen] = useState('home')
   const [learned, setLearned] = useState(() => load('exam.learned', []))
   const [best, setBest] = useState(() => load('exam.best', 0))
+  const [bestAcc, setBestAcc] = useState(() => load('exam.bestAcc', 0))
   const [setupPreset, setSetupPreset] = useState(null)
   const [game, setGame] = useState(null) // { quiz, timer, config, key }
   const [result, setResult] = useState(null) // { log, score, record }
   const [muted, setMutedState] = useState(isMuted)
+  const [stats, setStats] = useState(() => load('exam.stats', {}))
+
+  // Записать ответ в статистику (игра, экзамен, карточки, «Напиши сам»)
+  const recordAnswer = (qid, ok) => {
+    setStats((prev) => {
+      const next = addAnswer(prev, qid, ok)
+      save('exam.stats', next)
+      return next
+    })
+  }
+
+  const resetStats = () => {
+    setStats({})
+    save('exam.stats', {})
+  }
   const [theme, setTheme] = useState(() =>
     load(
       'exam.theme',
@@ -31,7 +50,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#12060a' : '#e01e37')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#121214' : '#f7f7f8')
   }, [theme])
 
   const toggleTheme = () => {
@@ -68,16 +87,21 @@ export default function App() {
   }
 
   const startGame = (config) => {
-    const pool = QUESTIONS.filter((q) =>
-      config.source === 'cat'
-        ? q.cat === config.cat
-        : config.source === 'ticket'
-          ? q.ticket === config.ticket
-          : true,
-    )
+    let pool =
+      config.source === 'weak'
+        ? weakQuestions(stats)
+        : QUESTIONS.filter((q) =>
+            config.source === 'cat'
+              ? q.cat === config.cat
+              : config.source === 'ticket'
+                ? q.ticket === config.ticket
+                : true,
+          )
+    if (pool.length === 0) pool = QUESTIONS
+    const smart = config.smart && config.source !== 'ticket'
     play('start')
     setGame({
-      quiz: buildQuiz(pool, config.count),
+      quiz: buildQuiz(smart ? smartOrder(pool, stats) : pool, config.count, smart),
       timer: config.timer,
       config,
       key: Date.now(),
@@ -92,6 +116,11 @@ export default function App() {
       save('exam.best', score)
     }
     const right = log.filter((l) => l.correct).length
+    const acc = Math.round((right / log.length) * 100)
+    if (acc > bestAcc) {
+      setBestAcc(acc)
+      save('exam.bestAcc', acc)
+    }
     play(right / log.length >= 0.5 ? 'win' : 'lose')
     setResult({ log, score, record })
     go('results')
@@ -100,6 +129,10 @@ export default function App() {
   const playTicket = (num) => {
     setSetupPreset({ source: 'ticket', ticket: num })
     go('setup')
+  }
+
+  const trainWeak = () => {
+    startGame({ source: 'weak', count: 0, timer: game?.config?.timer ?? 20, smart: false })
   }
 
   const openSetup = () => {
@@ -124,7 +157,15 @@ export default function App() {
 
       <main className="main">
         {screen === 'home' && (
-          <Home t={t} learned={learned} best={best} go={go} openSetup={openSetup} />
+          <Home
+            t={t}
+            learned={learned}
+            best={best}
+            bestAcc={bestAcc}
+            stats={stats}
+            go={go}
+            openSetup={openSetup}
+          />
         )}
         {screen === 'study' && (
           <Study
@@ -135,14 +176,21 @@ export default function App() {
             onPlayTicket={playTicket}
           />
         )}
-        {screen === 'cards' && <Flashcards t={t} lang={lang} />}
-        {screen === 'exam' && <Exam t={t} lang={lang} />}
+        {screen === 'cards' && (
+          <Flashcards t={t} lang={lang} stats={stats} onAnswer={recordAnswer} />
+        )}
+        {screen === 'write' && <Write t={t} lang={lang} stats={stats} onAnswer={recordAnswer} />}
+        {screen === 'exam' && <Exam t={t} lang={lang} onAnswer={recordAnswer} />}
+        {screen === 'stats' && (
+          <Stats t={t} lang={lang} stats={stats} onTrainWeak={trainWeak} onReset={resetStats} />
+        )}
         {screen === 'setup' && (
           <QuizSetup
             key={JSON.stringify(setupPreset)}
             t={t}
             preset={setupPreset}
             last={game?.config}
+            weakCount={weakQuestions(stats).length}
             onStart={startGame}
           />
         )}
@@ -153,6 +201,7 @@ export default function App() {
             lang={lang}
             quiz={game.quiz}
             timer={game.timer}
+            onAnswer={recordAnswer}
             onFinish={finishGame}
             onQuit={() => go('setup')}
           />
@@ -170,11 +219,7 @@ export default function App() {
         )}
       </main>
 
-      {screen !== 'game' && (
-        <footer className="footer">
-          <span className="footer-dot" /> {t.footer}
-        </footer>
-      )}
+      {screen !== 'game' && <footer className="footer">{t.footer}</footer>}
     </div>
   )
 }
